@@ -1,0 +1,11 @@
+{
+  "name": "quay-workspace-root",
+  "private": true,
+  "version": "2.0.0",
+  "description": "Root workspace runner forwarding to the new QUẬY application in ./quay-experience",
+  "scripts": {
+    "dev": "npm --prefix quay-experience run dev",
+    "build": "npm --prefix quay-experience run build",
+    "preview": "npm --prefix quay-experience run preview"
+  }
+}

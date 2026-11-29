@@ -1,0 +1,310 @@
+@import "tailwindcss";
+
+/* ==========================================================================
+   QUẬY — THE ULTIMATE DIGITAL BRAND EXPERIENCE
+   CLEAN LUXURY FASHION EDITORIAL × EXPRESSIVE TYPOGRAPHY × CINEMATIC WEBGL
+   STRICT PALETTE: ELECTRIC BLUE (#0000FF) / PURE WHITE (#FFFFFF) / PURE BLACK (#000000)
+   ========================================================================== */
+
+:root {
+  --quay-blue: #0000FF;
+  --quay-white: #FFFFFF;
+  --quay-black: #000000;
+
+  /* Typography System — Full Vietnamese Diacritic Support (QUẬY) */
+  --font-display-wide: 'Syne', 'Unbounded', sans-serif;
+  --font-display-bold: 'Unbounded', 'Syne', sans-serif;
+  --font-display-condensed: 'Big Shoulders Display', 'Darker Grotesque', sans-serif;
+  --font-editorial: 'Darker Grotesque', 'Be Vietnam Pro', sans-serif;
+  --font-sans: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+
+  --ease-editorial: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background-color: var(--quay-black);
+  color: var(--quay-white);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  overflow-x: hidden;
+}
+
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+body {
+  background-color: var(--quay-black);
+  color: var(--quay-white);
+  overflow-x: hidden;
+  width: 100%;
+  min-height: 100vh;
+}
+
+::selection {
+  background-color: var(--quay-blue);
+  color: var(--quay-white);
+}
+
+/* ==========================================================================
+   VIETNAMESE DIACRITIC PROTECTION (QUẬY — Ậ CIRCUMFLEX + DOT BELOW)
+   ========================================================================== */
+
+.vn-diacritic-safe {
+  line-height: 1.16;
+  padding-top: 0.08em;
+  padding-bottom: 0.1em;
+  font-kerning: normal;
+  font-feature-settings: "kern" 1, "liga" 1;
+}
+
+.font-wide {
+  font-family: var(--font-display-bold);
+}
+
+.font-art {
+  font-family: var(--font-display-wide);
+}
+
+.font-condensed {
+  font-family: var(--font-display-condensed);
+}
+
+.font-editorial {
+  font-family: var(--font-editorial);
+}
+
+.font-sans-vn {
+  font-family: var(--font-sans);
+}
+
+.font-mono-tech {
+  font-family: var(--font-mono);
+}
+
+/* ==========================================================================
+   STRICT COLOR THEME SURFACES (#0000FF / #FFFFFF / #000000)
+   ========================================================================== */
+
+.surface-blue {
+  background-color: var(--quay-blue);
+  color: var(--quay-white);
+}
+
+.surface-white {
+  background-color: var(--quay-white);
+  color: var(--quay-black);
+}
+
+.surface-black {
+  background-color: var(--quay-black);
+  color: var(--quay-white);
+}
+
+/* ==========================================================================
+   REFINED EDITORIAL TYPOGRAPHY SCALES
+   Clean, balanced proportions with generous negative space
+   ========================================================================== */
+
+.hero-mega-title {
+  font-family: var(--font-display-bold);
+  font-weight: 800;
+  font-size: clamp(2.6rem, 6.2vw, 6.2rem);
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+}
+
+.section-mega-heading {
+  font-family: var(--font-display-bold);
+  font-weight: 800;
+  font-size: clamp(2rem, 4.4vw, 4.4rem);
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+  text-transform: uppercase;
+}
+
+.condensed-giant-numeral {
+  font-family: var(--font-display-condensed);
+  font-weight: 800;
+  font-size: clamp(3rem, 6vw, 6.5rem);
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+/* ==========================================================================
+   OFFICIAL ORIGINAL BLUE LOGO ON PURE WHITE HEADER
+   - Seamless integration on #FFFFFF header background (no sticker box)
+   - Preserves 100% original blue handwritten lettering + seal artwork
+   ========================================================================== */
+
+.official-logo-empty-slot {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  background: transparent;
+  padding: 0;
+  flex-shrink: 0;
+  transition: opacity 0.25s ease;
+}
+
+.official-logo-empty-slot:hover {
+  opacity: 0.82;
+}
+
+.quay-header-logo-img {
+  height: 46px;
+  width: auto;
+  aspect-ratio: 893 / 567;
+  object-fit: contain;
+  display: block;
+}
+
+@media (min-width: 768px) {
+  .quay-header-logo-img {
+    height: 54px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .quay-header-logo-img {
+    height: 62px;
+  }
+}
+
+@media (max-width: 359px) {
+  .quay-header-logo-img {
+    height: 40px;
+  }
+}
+
+/* ==========================================================================
+   CLEAN LUXURY EDITORIAL BUTTONS
+   ========================================================================== */
+
+.btn-editorial {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 1rem 2rem;
+  font-family: var(--font-sans);
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+  border-radius: 9999px;
+  transition: all 0.3s var(--ease-editorial);
+}
+
+.btn-white-on-blue {
+  background-color: var(--quay-white);
+  color: var(--quay-black);
+  border: 1px solid var(--quay-white);
+}
+
+.btn-white-on-blue:hover {
+  background-color: var(--quay-black);
+  color: var(--quay-white);
+  border-color: var(--quay-black);
+  transform: translateY(-2px);
+}
+
+.btn-outline-white {
+  background-color: transparent;
+  color: var(--quay-white);
+  border: 1px solid rgba(255, 255, 255, 0.45);
+}
+
+.btn-outline-white:hover {
+  background-color: var(--quay-white);
+  color: var(--quay-black);
+  border-color: var(--quay-white);
+  transform: translateY(-2px);
+}
+
+.btn-blue-on-black {
+  background-color: var(--quay-blue);
+  color: var(--quay-white);
+  border: 1px solid var(--quay-blue);
+}
+
+.btn-blue-on-black:hover {
+  background-color: var(--quay-white);
+  color: var(--quay-black);
+  border-color: var(--quay-white);
+  transform: translateY(-2px);
+}
+
+.btn-black-on-white {
+  background-color: var(--quay-black);
+  color: var(--quay-white);
+  border: 1px solid var(--quay-black);
+}
+
+.btn-black-on-white:hover {
+  background-color: var(--quay-blue);
+  color: var(--quay-white);
+  border-color: var(--quay-blue);
+  transform: translateY(-2px);
+}
+
+/* ==========================================================================
+   KINETIC MARQUEE TICKER
+   ========================================================================== */
+
+@keyframes quayMarquee {
+  0% {
+    transform: translate3d(0%, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: quayMarquee 34s linear infinite;
+}
+
+@media (max-width: 640px) {
+  .btn-editorial {
+    width: 100%;
+    padding: 0.95rem 1.5rem;
+  }
+
+  .official-logo-empty-slot {
+    width: 96px;
+    height: 32px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
