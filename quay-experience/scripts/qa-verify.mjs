@@ -2,86 +2,71 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const root = path.resolve(process.cwd());
-
 const requiredFiles = [
   'dist/index.html',
   'public/favicon.png',
   'public/apple-touch-icon.png',
-  'public/images/logo/quay-logo-white.png',
-  'public/images/logo/quay-logo-blue.png',
-  'public/images/logo/quay-logo-black.png',
-  'public/images/logo/quay-logo-original.png',
-  'public/images/products/quay-matcha.png',
-  'public/images/products/lai-cloud.png',
-  'public/images/products/peace-matcha.png',
-  'public/images/products/strawberry-matcha.png',
-  'public/images/products/coconut-matcha.png',
-  'public/images/products/olong-matcha.png',
-  'public/images/products/milk-tea-duo.png',
-  'public/videos/quay-matcha-rotation.mp4',
-  'public/videos/quay-matcha-rotation.webm',
-  'public/videos/quay-signatures-reel.mp4',
-  'public/videos/quay-signatures-reel.webm',
+  'public/images/products/original-oolong-matcha.png',
+  'public/images/products/lai-cloud-transparent.png',
+  'public/images/products/peace-matcha-cutout.png',
+  'public/images/products/quay-matcha-cutout.png',
+  'src/data/cinematicProducts.ts',
+  'qa-browser-report.json',
 ];
 
-console.log('==================================================================');
-console.log('QUẬY // AUTOMATED QUALITY ASSURANCE VERIFICATION SUITE');
-console.log('==================================================================');
+console.log('QUẨY MATCHA // PRODUCTION QA');
 
-for (const f of requiredFiles) {
-  const full = path.join(root, f);
-  if (!fs.existsSync(full)) {
-    throw new Error(`Missing required file: ${f}`);
-  }
-  const stat = fs.statSync(full);
-  if (stat.size < 1000 && !f.endsWith('.html')) {
-    throw new Error(`File suspiciously small: ${f} (${stat.size} bytes)`);
-  }
-  console.log(`[PASS] ASSET VERIFIED: ${f} (${(stat.size / 1024).toFixed(1)} KB)`);
+for (const file of requiredFiles) {
+  const fullPath = path.join(root, file);
+  if (!fs.existsSync(fullPath)) throw new Error(`Missing required file: ${file}`);
+  if (fs.statSync(fullPath).size === 0) throw new Error(`Empty required file: ${file}`);
+  console.log(`[PASS] ${file}`);
 }
 
-const distAssets = fs.readdirSync(path.join(root, 'dist/assets'));
-const jsBundle = distAssets.find((f) => f.startsWith('index-') && f.endsWith('.js'));
-const cssBundle = distAssets.find((f) => f.startsWith('index-') && f.endsWith('.css'));
+const distAssets = fs.readdirSync(path.join(root, 'dist', 'assets'));
+const jsFiles = distAssets.filter((file) => file.endsWith('.js'));
+const cssFiles = distAssets.filter((file) => file.endsWith('.css'));
+const bundleText = jsFiles
+  .map((file) => fs.readFileSync(path.join(root, 'dist', 'assets', file), 'utf8'))
+  .join('\n');
+const cssText = cssFiles
+  .map((file) => fs.readFileSync(path.join(root, 'dist', 'assets', file), 'utf8'))
+  .join('\n');
 
-const bundleText = fs.readFileSync(path.join(root, 'dist/assets', jsBundle), 'utf8');
-const cssText = fs.readFileSync(path.join(root, 'dist/assets', cssBundle), 'utf8');
-
-const requiredTokens = [
-  'quay-logo-original.png',
-  'QUẬY',
-  "DON'T",
-  'JUST SIP.',
-  'Bold flavors. Unexpected moments. Crafted to stir things up.',
-  'EXPLORE THE MENU',
-  'DISCOVER QUẬY',
-  'THE QUẬY SIGNATURES.',
-  'Original Olong Matcha',
-  'Jasmine Olong Matcha',
-  'Strawberry Matcha',
-  'Coconut Matcha',
-  'QUẬY Matcha',
+for (const token of [
+  'Original Oolong Matcha',
   'Lai Cloud',
   'Peace Matcha',
-  'Jasmine Milk Tea',
-  'Black Milk Tea',
-  '+$0.75',
-  'WE STIR IT UP.',
-  '#0000FF',
-  'empty-reserved',
-];
+  'QUẨY Matcha',
+  'Pure. Smooth. Timeless.',
+  'Sip Into Your Soft Era.',
+  'Bold Flavour. Unforgettable Energy.',
+]) {
+  if (!bundleText.includes(token)) throw new Error(`Missing production content token: ${token}`);
+  console.log(`[PASS] content: ${token}`);
+}
 
-for (const token of requiredTokens) {
-  if (!bundleText.includes(token)) {
-    throw new Error(`Missing required content token in bundle: ${token}`);
+for (const colour of ['#1600ff', '#080808', '#0800b8', '#4385ff', '#f5f5f7', '#c5d6ff']) {
+  if (!cssText.toLowerCase().includes(colour)) throw new Error(`Missing design token: ${colour}`);
+  console.log(`[PASS] design token: ${colour}`);
+}
+
+const productSource = fs.readFileSync(path.join(root, 'src', 'data', 'cinematicProducts.ts'), 'utf8');
+if (/jackfruit|mango/i.test(productSource)) {
+  throw new Error('Unverified fruit ingredient found in the verified product data.');
+}
+
+const browserReport = JSON.parse(fs.readFileSync(path.join(root, 'qa-browser-report.json'), 'utf8'));
+for (const result of browserReport) {
+  if (result.baseMetrics.horizontalOverflow) throw new Error(`Horizontal overflow at ${result.name}`);
+  if (result.consoleErrors.length) throw new Error(`Console errors at ${result.name}`);
+  if (!result.interaction.modalOpened || !result.interaction.modalClosedWithEscape) {
+    throw new Error(`Modal interaction failed at ${result.name}`);
   }
-  console.log(`[PASS] CONTENT & MENU TOKEN VERIFIED: "${token}"`);
+  console.log(`[PASS] browser QA: ${result.name}`);
 }
 
-if (!cssText.includes('#0000FF') && !cssText.includes('#0000ff') && !cssText.includes('blue')) {
-  throw new Error('Missing brand color token in compiled CSS');
-}
-console.log('[PASS] COMPILED CSS DESIGN SYSTEM VERIFIED');
-console.log('==================================================================');
-console.log('ALL 33 QUALITY ASSURANCE CHECKS PASSED.');
-console.log('==================================================================');
+const mobile = browserReport.find((result) => result.name === 'mobile');
+if (!mobile?.interaction.menuOpened) throw new Error('Mobile menu interaction failed.');
+
+console.log('ALL PRODUCTION QA CHECKS PASSED.');

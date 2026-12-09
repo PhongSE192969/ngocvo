@@ -1,87 +1,67 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import Lenis from 'lenis';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { DrinkProduct } from './data/menuData';
-import { Navbar } from './components/Navbar';
-import { CinematicHero } from './components/CinematicHero';
-import { BrandStatement } from './components/BrandStatement';
-import { SignatureCampaign } from './components/SignatureCampaign';
-import { MatchaCollection } from './components/MatchaCollection';
-import { MilkTeaCollection } from './components/MilkTeaCollection';
-import { CinematicFilmSection } from './components/CinematicFilmSection';
-import { FoodCollection } from './components/FoodCollection';
-import { InteractiveMenu } from './components/InteractiveMenu';
-import { ManifestoAndFooter } from './components/ManifestoAndFooter';
-import { ProductLightboxModal } from './components/ProductLightboxModal';
+import { SiteNav } from './components/SiteNav';
+import { ExperienceLoader } from './components/ExperienceLoader';
+import { MatchaHero } from './components/MatchaHero';
+import { CinematicShowcase } from './components/CinematicShowcase';
+import { ProductCollection } from './components/ProductCollection';
+import { ProductDetailModal } from './components/ProductDetailModal';
+import { BrandStoryFooter } from './components/BrandStoryFooter';
+import { CinematicProduct } from './data/cinematicProducts';
 
 gsap.registerPlugin(ScrollTrigger);
 
 export const App: React.FC = () => {
-  const [inspectedProduct, setInspectedProduct] = useState<DrinkProduct | null>(null);
+  const [ready, setReady] = useState(false);
+  const [selectedProduct, setSelectedProduct] = useState<CinematicProduct | null>(null);
+  const handleReady = useCallback(() => setReady(true), []);
+  const closeProduct = useCallback(() => setSelectedProduct(null), []);
 
   useEffect(() => {
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReducedMotion) return;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reducedMotion) return;
 
     const lenis = new Lenis({
-      lerp: 0.09,
+      duration: 1.08,
       smoothWheel: true,
+      wheelMultiplier: 0.92,
+      touchMultiplier: 1.15,
     });
-
     lenis.on('scroll', ScrollTrigger.update);
-
-    const updateTicker = (time: number) => {
-      lenis.raf(time * 1000);
-    };
-
-    gsap.ticker.add(updateTicker);
+    const tick = (time: number) => lenis.raf(time * 1000);
+    gsap.ticker.add(tick);
     gsap.ticker.lagSmoothing(0);
 
     return () => {
-      gsap.ticker.remove(updateTicker);
+      gsap.ticker.remove(tick);
       lenis.destroy();
     };
   }, []);
 
   return (
-    <div className="min-h-screen w-full bg-black text-white overflow-x-hidden selection:bg-[#0000FF] selection:text-white">
-      {/* 1. Premium Navigation (with Dedicated Empty Official Logo Slot) */}
-      <Navbar />
-
-      <main>
-        {/* 2. Cinematic Hero */}
-        <CinematicHero />
-
-        {/* 3. QUẬY Brand Statement */}
-        <BrandStatement />
-
-        {/* 4. Signature Product Campaign (THE QUẬY SIGNATURES) */}
-        <SignatureCampaign onInspectProduct={setInspectedProduct} />
-
-        {/* 5. Olong Matcha Collection */}
-        <MatchaCollection onInspectProduct={setInspectedProduct} />
-
-        {/* 6. Milk Tea Collection */}
-        <MilkTeaCollection onInspectProduct={setInspectedProduct} />
-
-        {/* 7. Cinematic Product Film Experience & Interactive Media Gallery */}
-        <CinematicFilmSection onInspectProduct={setInspectedProduct} />
-
-        {/* 8. Food Collection (Restrained Editable Archive System) */}
-        <FoodCollection />
-
-        {/* 9. Interactive Menu Index */}
-        <InteractiveMenu onInspectProduct={setInspectedProduct} />
-
-        {/* 10. Brand Manifesto, 11. Final Campaign CTA & 12. Premium Footer */}
-        <ManifestoAndFooter />
+    <div className="site-shell">
+      {!ready && <ExperienceLoader onReady={handleReady} />}
+      <a className="skip-link" href="#main-content">Skip to content</a>
+      <SiteNav />
+      <main id="main-content">
+        <MatchaHero />
+        <section className="brand-intro" aria-label="Brand introduction">
+          <p>Different moods.<br />Different matcha.</p>
+          <div>
+            <span>Born to be sipped slowly.</span>
+            <span>Built to move differently.</span>
+          </div>
+        </section>
+        <CinematicShowcase onOpenProduct={setSelectedProduct} />
+        <ProductCollection onOpenProduct={setSelectedProduct} />
+        <BrandStoryFooter />
       </main>
-
-      {/* Campaign Lookbook Lightbox Modal */}
-      <ProductLightboxModal
-        product={inspectedProduct}
-        onClose={() => setInspectedProduct(null)}
+      <ProductDetailModal
+        product={selectedProduct}
+        onClose={closeProduct}
+        onChange={setSelectedProduct}
       />
     </div>
   );

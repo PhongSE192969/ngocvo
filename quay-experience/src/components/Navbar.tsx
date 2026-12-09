@@ -52,7 +52,6 @@ export const Navbar: React.FC = () => {
               alt="QUẬY Official Blue Brand Logo"
               width={893}
               height={567}
-              fetchPriority="high"
               decoding="async"
               className="quay-header-logo-img"
             />

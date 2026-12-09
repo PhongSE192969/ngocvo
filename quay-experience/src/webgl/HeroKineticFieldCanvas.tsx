@@ -43,11 +43,18 @@ export const HeroKineticFieldCanvas: React.FC<HeroKineticFieldCanvasProps> = ({
     container.innerHTML = '';
     container.appendChild(renderer.domElement);
 
+    const styles = getComputedStyle(container);
+    const shaderColour = (token: string) => new THREE.Color()
+      .setStyle(styles.getPropertyValue(token).trim(), THREE.LinearSRGBColorSpace);
     const uniforms = {
       uTime: { value: 0 },
       uResolution: { value: new THREE.Vector2(width, height) },
       uMouse: { value: new THREE.Vector2(0.5, 0.5) },
       uMode: { value: mode === 'blue-hero' ? 0.0 : 1.0 },
+      uBlue: { value: shaderColour('--brand-blue') },
+      uDeepBlue: { value: shaderColour('--brand-blue-deep') },
+      uBrightBlue: { value: shaderColour('--brand-blue-bright') },
+      uBlack: { value: shaderColour('--brand-black') },
     };
 
     const vertexShader = `
@@ -65,6 +72,10 @@ export const HeroKineticFieldCanvas: React.FC<HeroKineticFieldCanvasProps> = ({
       uniform vec2 uResolution;
       uniform vec2 uMouse;
       uniform float uMode;
+      uniform vec3 uBlue;
+      uniform vec3 uDeepBlue;
+      uniform vec3 uBrightBlue;
+      uniform vec3 uBlack;
 
       void main() {
         vec2 uv = vUv;
@@ -75,18 +86,13 @@ export const HeroKineticFieldCanvas: React.FC<HeroKineticFieldCanvasProps> = ({
         float distToMouse = length(p - mouseP);
         float slowWave = sin(p.x * 2.2 + uTime * 0.35) * cos(p.y * 1.8 - uTime * 0.25) * 0.5 + 0.5;
 
-        vec3 electricBlue = vec3(0.0, 0.0, 1.0);
-        vec3 pureBlack = vec3(0.0, 0.0, 0.0);
-
         vec3 col;
         if (uMode < 0.5) {
-          // Clean, deep studio Electric Blue (#0000FF) with soft vignette
-          float glow = smoothstep(1.3, 0.0, distToMouse) * 0.22;
-          col = mix(pureBlack, electricBlue, 0.78 + 0.22 * slowWave + glow);
+          float glow = (1.0 - smoothstep(0.0, 1.3, distToMouse)) * 0.26;
+          col = mix(mix(uDeepBlue, uBlue, 0.45 + 0.55 * slowWave), uBrightBlue, glow);
         } else {
-          // Pure Black (#000000) with subtle electric-blue ambient studio aura
           float aura = exp(-distToMouse * 1.8) * 0.45 + slowWave * 0.22;
-          col = mix(pureBlack, electricBlue, clamp(aura, 0.0, 0.55));
+          col = mix(uBlack, uBlue, clamp(aura, 0.0, 0.55));
         }
 
         gl_FragColor = vec4(col, 1.0);
